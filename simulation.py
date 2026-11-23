@@ -2,11 +2,14 @@
 
 Run from the repository root:
     python simulation.py
+    python simulation.py --verify
 
+The second command runs a three-level numerical refinement check.
 Outputs three reproducible time-series figures in figures/.
 All time, state variables, and applied currents are dimensionless.
 """
 
+import argparse
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -33,6 +36,10 @@ def simulate_current(
     initial_state=INITIAL_STATE,
     time_span=TIME_SPAN,
     params: FHNParameters = DEFAULT_PARAMS,
+    *,
+    rtol: float = RTOL,
+    atol: float = ATOL,
+    max_step: float = MAX_STEP,
 ):
     """Solve the model for a constant dimensionless current with RK45."""
     sample_times = np.linspace(time_span[0], time_span[1], NUM_SAMPLES)
@@ -45,9 +52,9 @@ def simulate_current(
         y0=initial_state,
         method="RK45",
         t_eval=sample_times,
-        rtol=RTOL,
-        atol=ATOL,
-        max_step=MAX_STEP,
+        rtol=rtol,
+        atol=atol,
+        max_step=max_step,
     )
     if not solution.success:
         raise RuntimeError(f"RK45 failed for I={current}: {solution.message}")
@@ -110,5 +117,64 @@ def main() -> None:
         )
 
 
+def verify_convergence() -> None:
+    """Compare successive RK45 refinements on the same 5001-point time grid.
+
+    This is an empirical convergence check, not a rigorous bound against
+    the unknown exact solution.
+    """
+    settings = (
+        (1e-8, 1e-10, 0.5),
+        (1e-10, 1e-12, 0.25),
+        (1e-12, 1e-14, 0.125),
+    )
+    print("Numerical convergence check (RK45)")
+    print("All runs: a=0.7, b=0.8, epsilon=0.08;")
+    print("y(0)=(-1, -0.5); t=[0,250]; 5001 common output times.")
+    print("Rows: I, max norm base/refined, max norm refined/finest,")
+    print("      late-time v range [150,250] for the three levels.\n")
+    print(
+        "I      max |base-refined|   max |refined-finest|"
+        "      late v variation (base / refined / finest)"
+    )
+
+    for current in CURRENT_VALUES:
+        solutions = [
+            simulate_current(
+                current, rtol=rtol, atol=atol, max_step=max_step
+            )
+            for rtol, atol, max_step in settings
+        ]
+        # Max absolute difference across both state variables and all times.
+        diff_01 = float(
+            np.max(np.abs(solutions[0].y - solutions[1].y))
+        )
+        diff_12 = float(
+            np.max(np.abs(solutions[1].y - solutions[2].y))
+        )
+        variations = [
+            float(np.ptp(sol.y[0, sol.t >= 150.0]))
+            for sol in solutions
+        ]
+
+        print(
+            f"{current:<4g}   {diff_01:>15.8e}   {diff_12:>19.8e}   "
+            + " / ".join(f"{value:.8f}" for value in variations)
+        )
+
+    print("\nA decrease in differences supports numerical convergence,")
+    print("but does not prove a rigorous global error bound.")
+
+
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--verify",
+        action="store_true",
+        help="Compare three RK45 refinement levels; do not write figures.",
+    )
+    args = parser.parse_args()
+    if args.verify:
+        verify_convergence()
+    else:
+        main()
