@@ -10,7 +10,26 @@
 - Dendrite type: aspiny
 - Reference sweep: 35 in the official AllenSDK notebook at https://alleninstitute.github.io/AllenSDK/_static/examples/nb/cell_types.html
 - Published notebook analysis of sweep 35: spike detection window 1.02–2.02 s; average spike threshold approximately -35.5 mV; average spike width approximately 0.94 ms
-- Protocol and stimulus amplitude of sweep 35: NOT YET VERIFIED from sweep metadata.
+- Protocol of sweep 35: Long Square (C1LSCOARSE141203[16]); sweep ID: 464306897.
+- Main stimulus: +210 pA, verified from the NWB stimulus waveform and API metadata.
+- Allen API reports 55 spikes for this sweep; independent spike detection has not yet been performed.
+- Pulse starts at 1.02000 s, ends at 2.02000 s, and lasts 1.00000 s relative to the sweep start.
+
+## Verified NWB measurements (2026-11-23)
+
+- NWB file downloaded locally to data/raw/464212183.nwb (excluded from Git).
+- Sampling rate: 200000 Hz (200 kHz).
+- Stimulus and response arrays: 804001 samples each.
+- Sample-count duration: 4.020005 s; last sample occurs at 4.020000 s relative to sweep start.
+- The NWB starting_time value 1024.0 s refers to its recording timeline, not sweep-relative time.
+- NWB units: Amps (stimulus), Volts (response); conversion attributes are 1.0.
+- Voltage range across the full recording: -68.187505 to +23.3125 mV.
+- Allen-provided metadata (not recomputed): pre_vm_mv approximately -65.401 mV; post_vm_mv approximately -66.544 mV.
+- Pipeline: IVSCC version 1.0.
+- Visualization used time = sample index / 200000, current × 1e12 (pA), voltage × 1e3 (mV).
+- Plot window: 0.8–2.3 s; every fifth sample was used only for rendering, without filtering the original signal.
+- Figure generated locally: figures/allen_sweep35_recording.png (not yet committed to GitHub).
+- The observed trace exhibits repeated action potentials during +210 pA injection and cessation of spiking after stimulus removal. Spike count 55 is sourced from metadata, not independent counting.
 
 ## Data format
 
@@ -21,7 +40,7 @@ Sample time in seconds equals sample index divided by sampling frequency in Hz.
 
 ## Planned protocol and comparison
 
-Prefer a Long Square sweep (approximately one-second rectangular current injection) when evaluating response to a sustained stimulus. Verify whether reference sweep 35 uses Long Square; otherwise select an appropriate Long Square sweep for the same specimen. Record sweep number, duration, amplitude, sample rate, number of spikes, and any preprocessing.
+Sweep 35 has been verified as Long Square and selected for analysis. The +210 pA step lasts one second. Further analysis may independently verify the 55 spikes reported by the Allen API; do not confuse the API spike count with independent measurement.
 
 Compare qualitative neuronal behavior, including resting response versus repetitive spiking, rather than exact membrane voltages, time constants, or injected currents without explicit nondimensional scaling.
 The FitzHugh–Nagumo state v is dimensionless, and recovery variable w is not directly measured in this recording.
@@ -29,7 +48,7 @@ Use time-dependent input I(t) for an experimental current pulse.
 
 ## Status
 
-As of 2026-11-23, a concrete cell and a published reference sweep have been identified and documented, but the raw NWB file has **not yet been downloaded or independently processed**.
+As of 2026-11-23, the NWB file has been downloaded and inspected locally and the first experimental plot generated. Next: commit the original figure and reproducible plotting code on renata/model-simulation, then include the figure in the LaTeX report. Baseline RK45 modeling is still pending.
 
 Keep raw files in git-ignored data/raw/. Do not commit large NWB files or unverified derived measurements.
 
