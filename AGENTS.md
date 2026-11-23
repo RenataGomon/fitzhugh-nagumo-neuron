@@ -5,7 +5,14 @@
 - Topic (approved): **Study of stability and control of neuronal impulse activity using the FitzHugh–Nagumo model**.
 - Team: Renata, Asya, Khrystyna. Deadline: **26 November 2026**.
 - Programming language: **Python**. Research report: **LaTeX, 15–20 pages**. Team presentation and reproducible numerical demo.
-- Communicate with the team in **Ukrainian**; keep mathematical notation and Python identifiers consistent.
+- Keep mathematical notation and Python identifiers consistent.
+
+## Language and Communication
+- Communicate with each team member in **Ukrainian by default**. Switch to **English for an individual team member when they request it**, without changing the default language for the others.
+- Write explanations, mathematical derivations, interpretations, and LaTeX report sections in Ukrainian by default, unless a team member explicitly requests English for their own materials.
+- Use English for Python identifiers, filenames, code comments, and Git commit messages.
+- Keep mathematical notation consistent across all modules.
+- Do not translate established technical terms when doing so would introduce ambiguity.
 
 ## Team ownership and deliverables
 **Renata — model, data, baseline simulation**
