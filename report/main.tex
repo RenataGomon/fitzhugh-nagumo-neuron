@@ -1,0 +1,49 @@
+% !TeX program = xelatex
+% !BIB program = biber
+% Overleaf: Menu -> Settings -> Compiler -> XeLaTeX
+\documentclass[12pt,a4paper]{article}
+
+\input{preamble}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\large Національний університет «Києво-Могилянська академія»\par}
+    \vspace{2.8cm}
+    {\large ПІДСУМКОВИЙ ДОСЛІДНИЦЬКИЙ ПРОЄКТ\par}
+    \vspace{0.4cm}
+    {\large з дисципліни «Теорія систем і математичне моделювання»\par}
+    \vspace{1.3cm}
+    {\Large\bfseries Дослідження стійкості та керування імпульсною активністю нейрона на основі моделі ФіцГ'ю–Нагумо\par}
+    \vfill
+    \begin{flushright}
+        \begin{minipage}{0.58\textwidth}
+            \textbf{Виконали:}\\
+            Рената [Прізвище]\\
+            Ася [Прізвище]\\
+            Христина [Прізвище]\\[0.8cm]
+            \textbf{Викладач(ка):}\\
+            \textit{[ПІБ викладача/викладачки]}
+        \end{minipage}
+    \end{flushright}
+    \vfill
+    Київ — 2026
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% Кожна учасниця редагує лише власний файл у sections/.
+\input{sections/introduction}
+\input{sections/renata}
+\input{sections/asya}
+\input{sections/khrystyna}
+\input{sections/conclusions}
+
+\clearpage
+% Список з'явиться після додавання реальних записів у references.bib
+% та використання \cite{ключ} у тексті.
+\printbibliography[heading=bibintoc,title={Список використаних джерел}]
+
+\end{document}

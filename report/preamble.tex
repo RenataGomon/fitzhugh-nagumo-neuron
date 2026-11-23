@@ -1,0 +1,30 @@
+% Спільні налаштування. Не змінюйте без узгодження з командою.
+% Для українського тексту компілюйте XeLaTeX, не pdfLaTeX.
+\usepackage{fontspec}
+\usepackage[main=ukrainian,english]{babel}
+\babelfont{rm}{DejaVu Serif}
+\babelfont{sf}{DejaVu Sans}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{indentfirst}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{references.bib}
+\usepackage[hidelinks]{hyperref}
+
+\numberwithin{equation}{section}
+\renewcommand{\figurename}{Рисунок}
+\renewcommand{\tablename}{Таблиця}
