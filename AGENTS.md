@@ -1,0 +1,53 @@
+# AGENTS.md — FitzHugh–Nagumo neuron project
+
+## Context
+- Course: Theory of Systems and Mathematical Modeling (Applied Mathematics).
+- Topic (approved): **Study of stability and control of neuronal impulse activity using the FitzHugh–Nagumo model**.
+- Team: Renata, Asya, Khrystyna. Deadline: **26 November 2026**.
+- Programming language: **Python**. Research report: **LaTeX, 15–20 pages**. Team presentation and reproducible numerical demo.
+- Communicate with the team in **Ukrainian**; keep mathematical notation and Python identifiers consistent.
+
+## Team ownership and deliverables
+**Renata — model, data, baseline simulation**
+- Explain neuronal spikes and the meanings of state variables `v`, `w`, applied current `I`, and model parameters.
+- Give the exact ODE system, assumptions, limitations, and explain its dimensionless form.
+- Establish local smoothness/Lipschitz continuity and mathematically justify trajectory boundedness (dissipativity); do not infer global results from plots.
+- Find scientific sources for parameter choices and obtain one experimental trace from the Allen Cell Types Database. Document what can and cannot be compared to the reduced model, including scale/units.
+- Own `model.py` (equations and parameter definitions) and `simulation.py` (RK45 simulations and resting/spiking plots); provide 2–3 figures and report text.
+
+**Asya — stability and bifurcations**
+- Solve equilibrium equations; derive Jacobian, characteristic polynomial and eigenvalues; classify equilibria versus `I`.
+- Investigate Hopf-bifurcation candidates, verify the relevant conditions including transversality, and compute the first Lyapunov coefficient if feasible.
+- Own `stability.py`, `bifurcation.py`, 2–3 figures and report text.
+
+**Khrystyna — phase portraits and feedback control**
+- Draw `(v,w)` phase portraits, nullclines, equilibrium points, and compare values of `I`.
+- Use `I` as a control input; investigate local stabilization of an unstable equilibrium with a documented feedback law such as `I(t) = I0 - k (v(t) - v_star)`.
+- Compare uncontrolled/controlled dynamics for several gains; assess amplitude, settling time and parameter sensitivity.
+- Own `phase_portraits.py`, `control.py`, 3–4 figures and report text.
+
+All three members independently verify their mathematics and code, explain figures, write their LaTeX sections, and prepare 2–3 slides with ~3 minutes of speaking.
+
+## Shared mathematical contract — critical
+- **Do not silently choose or change an equation variant, signs, time scaling, parameter values, initial conditions, or input-current convention.** Agree on one dimensionless FitzHugh–Nagumo convention and cite the source before writing dependent analyses.
+- `model.py` is the **single source of truth** for the right-hand side and agreed parameters. All other code should import it instead of duplicating equations.
+- The interface proposed for coordination is `fitzhugh_nagumo_rhs(t, state, current, params)`, where `state = [v, w]`; confirm this signature with the team before dependent files are written.
+- Give units if comparing experimental voltages/time to dimensionless `v,w,t`. Do not imply that modeled `v` equals measured membrane voltage without calibration.
+- Do **not** assume positivity of `v,w` or positive-quadrant invariance as in population models: these neuron state variables may be signed.
+- Clearly distinguish theorems/analytical results from numerical observations, hypotheses, and physiological interpretations.
+
+## Code and reproducibility
+- Prefer standard Python and `numpy`, `scipy`, `matplotlib`; use `scipy.integrate.solve_ivp(..., method="RK45")` for the baseline simulation.
+- Keep modules importable: computation in functions and script execution inside `if __name__ == "__main__":`.
+- Avoid hard-coded absolute filesystem paths, machine-specific settings, credentials, and unnecessary third-party dependencies.
+- Check integrator success, disclose simulation interval/initial conditions/parameter values/solver tolerances, and label every plot (variables, units or 'dimensionless', legend).
+- Save generated figures in `figures/` with descriptive names and explain the observed regimes.
+- Keep `data/` for manageable, redistributable examples and data source notes. Do not commit large Allen data files, private data or downloaded binary recordings without explicit agreement.
+- Maintain a `requirements.txt` for reproducible Python dependencies. The local `.venv/`, `.idea/`, and generated caches should not be committed.
+
+## Collaboration and reporting
+- `main` is the integrated version. Develop separately, for example in `renata/model-simulation`, `asya/stability`, and `khrystyna/control`; submit pull requests and review before merging.
+- Respect team file ownership: explain proposed cross-module changes before editing another member's part.
+- On 23 Nov: agree equations and create model foundation. On 24 Nov: core results. On 25 Nov: integrate LaTeX report, plots and presentation. On 26 Nov: clean run and submission.
+- Confirm consistency across mathematics, numerical methods, plots and LaTeX; cite scientific and dataset sources and note genuine limitations.
+- If a mathematical or computational assumption is missing, ask or explicitly flag it rather than inventing a definitive result.
