@@ -15,7 +15,7 @@
 - Do not translate established technical terms when doing so would introduce ambiguity.
 
 ## Project source documents (priority)
-- `docs/team_plan.md` is the **complete approved division of responsibilities**, expected outputs, and 23–26 November timeline. Read it before work and do not reassign tasks unilaterally.
+- `docs/team_plan.md` is the **complete approved division of responsibilities**, expected outputs, and cross-team dependencies (without daily milestones). Read it before work and do not reassign tasks unilaterally.
 - `docs/project_requirements.md` is a **reading guide** summarizing the course brief and grading rubric; do not treat it as a full substitute for the original PDF.
 - Original PDFs are named `docs/team_plan.pdf` and `docs/project_requirements.pdf` once uploaded to the repository. When present, refer to them for exact source text. Do not claim these PDFs exist without verifying the files.
 - Priority for academic requirements: original course brief; for task ownership: approved team plan. If there is uncertainty, surface it rather than silently changing scope.
@@ -61,6 +61,8 @@ All three members independently verify their mathematics and code, explain figur
 ## Collaboration and reporting
 - `main` is the integrated version. Develop separately, for example in `renata/model-simulation`, `asya/stability`, and `khrystyna/control`; submit pull requests and review before merging.
 - Respect team file ownership: explain proposed cross-module changes before editing another member's part.
-- On 23 Nov: agree equations and create model foundation. On 24 Nov: core results. On 25 Nov: integrate LaTeX report, plots and presentation. On 26 Nov: clean run and submission.
+- There are **no daily sub-deadlines or required work pace** for individuals; the joint submission deadline is 26 November 2026.
+- **Dependencies:** Renata first confirms equations, parameter convention and `model.py` interface; Asya and Khrystyna can prepare methods in parallel but must use this agreed model for final outputs. Khrystyna needs Asya's equilibrium/stability findings to select and validate the unstable target for feedback control. Renata's Allen recording is independent and does not block the analytical or control modules. Integrate report and figures after cross-checking results.
+- For the authoritative dependencies (instead of a day-by-day schedule), follow `docs/team_plan.md`.
 - Confirm consistency across mathematics, numerical methods, plots and LaTeX; cite scientific and dataset sources and note genuine limitations.
 - If a mathematical or computational assumption is missing, ask or explicitly flag it rather than inventing a definitive result.
