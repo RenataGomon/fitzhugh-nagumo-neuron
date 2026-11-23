@@ -227,3 +227,18 @@ __marimo__/
 .venv/
 data/raw/
 .DS_Store
+
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.toc
+*.xdv
+*.synctex.gz
+report/main.pdf
