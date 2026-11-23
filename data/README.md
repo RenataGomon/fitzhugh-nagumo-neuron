@@ -56,7 +56,7 @@ Use time-dependent input I(t) for an experimental current pulse.
 
 ## Status
 
-As of 2026-11-23, the NWB file has been downloaded and inspected locally and the first experimental plot generated. The reproducible plotting script is tracked as data/plot_allen.py. The figure is tracked in Git and referenced in `report/sections/renata.tex` as `fig:allen-sweep35`. XeLaTeX compilation and baseline RK45 modeling are still pending.
+As of 2026-11-23, the NWB file has been downloaded and inspected locally, and the experimental figure was generated from its sweep 35 data. The reproducible plotting script is tracked as `data/plot_allen.py`; the figure is tracked in Git and referenced in `report/sections/renata.tex` as `fig:allen-sweep35`. Baseline RK45 simulations for constant currents, a rectangular-pulse experiment, and a three-level numerical refinement check are implemented in `simulation.py`, with generated figures stored in `figures/`. The final integrated LaTeX build and independent regeneration from the local NWB file should be checked before submission.
 
 Keep raw files in git-ignored data/raw/. Do not commit large NWB files or unverified derived measurements.
 
