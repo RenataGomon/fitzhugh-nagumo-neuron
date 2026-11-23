@@ -132,7 +132,7 @@ def verify_convergence() -> None:
     print("All runs: a=0.7, b=0.8, epsilon=0.08;")
     print("y(0)=(-1, -0.5); t=[0,250]; 5001 common output times.")
     print("Rows: I, max norm base/refined, max norm refined/finest,")
-    print("      late-time v range [150,250] for the three levels.\n")
+    print("      late-time v variation [150,250] for the three levels.\n")
     print(
         "I      max |base-refined|   max |refined-finest|"
         "      late v variation (base / refined / finest)"
