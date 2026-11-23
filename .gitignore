@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Shared team rules: keep local IDE configuration and downloaded data out of Git
+.idea/
+.venv/
+data/raw/
+.DS_Store
