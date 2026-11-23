@@ -14,6 +14,12 @@
 - Keep mathematical notation consistent across all modules.
 - Do not translate established technical terms when doing so would introduce ambiguity.
 
+## Project source documents (priority)
+- `docs/team_plan.md` is the **complete approved division of responsibilities**, expected outputs, and 23–26 November timeline. Read it before work and do not reassign tasks unilaterally.
+- `docs/project_requirements.md` is a **reading guide** summarizing the course brief and grading rubric; do not treat it as a full substitute for the original PDF.
+- Original PDFs are named `docs/team_plan.pdf` and `docs/project_requirements.pdf` once uploaded to the repository. When present, refer to them for exact source text. Do not claim these PDFs exist without verifying the files.
+- Priority for academic requirements: original course brief; for task ownership: approved team plan. If there is uncertainty, surface it rather than silently changing scope.
+
 ## Team ownership and deliverables
 **Renata — model, data, baseline simulation**
 - Explain neuronal spikes and the meanings of state variables `v`, `w`, applied current `I`, and model parameters.
