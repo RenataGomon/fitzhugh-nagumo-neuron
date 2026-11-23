@@ -58,6 +58,14 @@ All three members independently verify their mathematics and code, explain figur
 - Keep `data/` for manageable, redistributable examples and data source notes. Do not commit large Allen data files, private data or downloaded binary recordings without explicit agreement.
 - Maintain a `requirements.txt` for reproducible Python dependencies. The local `.venv/`, `.idea/`, and generated caches should not be committed.
 
+## LaTeX and Overleaf workflow
+- The modular report template is in `report/`: `main.tex`, `preamble.tex`, `references.bib`, and `sections/*.tex`.
+- The **final report will be assembled in Overleaf**, while Renata may prepare her section in PyCharm with Codex.
+- Asya edits `report/sections/asya.tex`; Khrystyna edits `report/sections/khrystyna.tex`; Renata edits `report/sections/renata.tex`. The team coordinates the introduction, conclusions and bibliography.
+- Teammates can deliver their individual `.tex` files, associated figures, and BibTeX entries to Renata for integration. Do not insert separate document preambles into individual sections.
+- For consistent formatting, only modify `report/preamble.tex` and `report/main.tex` after team agreement. Use XeLaTeX in Overleaf.
+- The template contains placeholders, not research findings. Do not present placeholders as validated model results.
+
 ## Collaboration and reporting
 - `main` is the integrated version. Develop separately, for example in `renata/model-simulation`, `asya/stability`, and `khrystyna/control`; submit pull requests and review before merging.
 - Respect team file ownership: explain proposed cross-module changes before editing another member's part.
