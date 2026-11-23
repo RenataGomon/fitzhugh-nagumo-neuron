@@ -28,7 +28,7 @@
 - Pipeline: IVSCC version 1.0.
 - Visualization used time = sample index / 200000, current × 1e12 (pA), voltage × 1e3 (mV).
 - Plot window: 0.8–2.3 s; every fifth sample was used only for rendering, without filtering the original signal.
-- Figure created locally: figures/allen_sweep35_recording.png; add the original exported PNG to GitHub after regenerating it with data/plot_allen.py.
+- Experimental figure tracked in Git: `figures/allen_sweep35_recording.png`; regenerate from the local NWB file with `python data/plot_allen.py`.
 - The observed trace exhibits repeated action potentials during +210 pA injection and cessation of spiking after stimulus removal. Spike count 55 is sourced from metadata, not independent counting.
 
 ## Data format
@@ -51,12 +51,12 @@ Use time-dependent input I(t) for an experimental current pulse.
 1. Keep the downloaded NWB file at `data/raw/464212183.nwb` (ignored by Git).
 2. Install dependencies with `python -m pip install -r requirements.txt`.
 3. Run `python data/plot_allen.py` from the repository root (the script also resolves paths relative to its own location).
-4. The script writes `figures/allen_sweep35_recording.png`, derived directly from the raw NWB measurements. Commit only this generated PNG, not the raw NWB file.
+4. The script writes `figures/allen_sweep35_recording.png`, derived directly from the raw NWB measurements. The figure is tracked in Git; the raw NWB file remains excluded.
 5. The script confirms measured stimulus timing and amplitude, but does not independently detect or count spikes.
 
 ## Status
 
-As of 2026-11-23, the NWB file has been downloaded and inspected locally and the first experimental plot generated. The reproducible plotting script is tracked as data/plot_allen.py. The original exported PNG still needs to be committed by the local data holder before adding a LaTeX figure reference. Baseline RK45 modeling is still pending.
+As of 2026-11-23, the NWB file has been downloaded and inspected locally and the first experimental plot generated. The reproducible plotting script is tracked as data/plot_allen.py. The figure is tracked in Git and referenced in `report/sections/renata.tex` as `fig:allen-sweep35`. XeLaTeX compilation and baseline RK45 modeling are still pending.
 
 Keep raw files in git-ignored data/raw/. Do not commit large NWB files or unverified derived measurements.
 
