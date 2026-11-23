@@ -2,16 +2,17 @@
 
 **Дослідження стійкості та керування імпульсною активністю нейрона на основі моделі ФіцГ'ю–Нагумо**
 
-Командний проєкт із теорії систем і математичного моделювання. Дедлайн: **26 листопада 2026**.
+Командний проєкт із курсу «Теорія систем і математичне моделювання». Дедлайн: **26 листопада 2026 року**.
 
-## Команда
-- **Рената:** математична модель, параметри, дані, базові симуляції (`model.py`, `simulation.py`).
-- **Ася:** рівноваги, стійкість, біфуркації (`stability.py`, `bifurcation.py`).
-- **Христина:** фазові портрети, зворотний зв'язок і керування (`phase_portraits.py`, `control.py`).
+## Team
+
+- **Рената:** математична модель, параметри, експериментальні дані та базові симуляції (`model.py`, `simulation.py`).
+- **Ася:** стаціонарні точки, стійкість і біфуркаційний аналіз (`stability.py`, `bifurcation.py`).
+- **Христина:** фазові портрети, зворотний зв'язок і керування нейроном (`phase_portraits.py`, `control.py`).
 
 ## Setup
 
-Python 3.12+ recommended. In the repository root:
+Рекомендована версія — **Python 3.12 або новіша**. У кореневій папці репозиторію потрібно створити віртуальне середовище, активувати його та встановити необхідні бібліотеки:
 
 ```bash
 python3 -m venv .venv
@@ -19,19 +20,27 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-On Windows, activate using `.venv\Scripts\activate` instead. Select the resulting `.venv` Python interpreter in PyCharm.
+У Windows для активації середовища використовуйте `.venv\Scripts\activate` (у PowerShell — `.venv\Scripts\Activate.ps1`). У PyCharm потрібно вибрати інтерпретатор Python із папки `.venv`.
 
-Numerical experiments will use NumPy, SciPy (`solve_ivp` with RK45), and Matplotlib. The mathematical model and simulation scripts will be added after the team agrees on a single equation convention and parameter set.
+Для чисельних експериментів використовуємо **NumPy**, **SciPy** (зокрема `solve_ivp` із методом RK45) та **Matplotlib**. Файли математичної моделі й симуляцій додамо після остаточного узгодження рівнянь і параметрів усією командою.
 
 ## Repository layout
-- `AGENTS.md` — shared instructions for Codex and contributors
-- `data/` — experimental data notes and small, documented datasets; raw recordings are ignored
-- `figures/` — generated plots for the report
-- `report/` — LaTeX research report
-- `slides/` — presentation
-- `requirements.txt` — Python dependencies
+
+- `AGENTS.md` — спільні інструкції для Codex та учасниць проєкту.
+- `data/` — опис джерел експериментальних даних і невеликі підготовлені набори; великі вихідні записи не додаємо до Git.
+- `figures/` — графіки, отримані під час чисельних експериментів.
+- `report/` — дослідницький звіт у LaTeX.
+- `slides/` — презентація проєкту.
+- `requirements.txt` — список необхідних Python-бібліотек.
 
 ## Collaboration
-Work in feature branches: `renata/model-simulation`, `asya/stability`, `khrystyna/control`. Pull the latest changes from `main` before starting work and submit a pull request for review when a task is ready. Do not commit `.venv`, `.idea`, secrets or large raw datasets.
 
-**Important:** All analytical and numerical modules must use the same equation form, current convention and parameters from `model.py`, once established.
+Кожна учасниця працює у своїй гілці:
+
+- **Рената:** `renata/model-simulation`
+- **Ася:** `asya/stability`
+- **Христина:** `khrystyna/control`
+
+Перед початком роботи потрібно отримати актуальні зміни з `main`. Завершені зміни додаємо до спільної гілки через **Pull Request** після перевірки. Не завантажуємо в репозиторій папки `.venv` і `.idea`, секретні дані та великі необроблені файли.
+
+**Важливо:** усі математичні розрахунки й чисельні експерименти мають використовувати однакову форму рівнянь, домовленість щодо струму та параметри, визначені в `model.py` після їх узгодження.
