@@ -3,9 +3,11 @@
 Run from the repository root:
     python simulation.py
     python simulation.py --verify
+    python simulation.py --pulse
 
-The second command runs a three-level numerical refinement check.
-Outputs three reproducible time-series figures in figures/.
+Default: save three constant-current time-series figures.
+--verify: three-level numerical refinement check.
+--pulse: simulate a finite rectangular stimulus and save an additional figure.
 All time, state variables, and applied currents are dimensionless.
 """
 
@@ -29,6 +31,13 @@ NUM_SAMPLES = 5001
 RTOL = 1e-8
 ATOL = 1e-10
 MAX_STEP = 0.5
+
+# Dimensionless, qualitative stimulus; NOT calibrated to Allen's 210 pA or 1 s.
+PULSE_ON = 25.0
+PULSE_OFF = 175.0
+PULSE_END = 240.0
+PULSE_AMPLITUDE = 0.5
+PULSE_OUTPUT_STEP = 0.05
 
 
 def simulate_current(
@@ -166,15 +175,140 @@ def verify_convergence() -> None:
     print("but does not prove a rigorous global error bound.")
 
 
+
+def simulate_rectangular_pulse(
+    amplitude: float = PULSE_AMPLITUDE,
+    on: float = PULSE_ON,
+    off: float = PULSE_OFF,
+    end: float = PULSE_END,
+    initial_state=INITIAL_STATE,
+    params: FHNParameters = DEFAULT_PARAMS,
+):
+    """Integrate a finite pulse as three contiguous constant-current problems.
+
+    RK45 never has to step across a discontinuity: one integration ends
+    exactly where the next begins, keeping (v,w) continuous at both edges.
+    Returns a common time grid, state array (2,N), and input waveform (N,).
+    All quantities are dimensionless.
+    """
+    if not (0.0 < on < off < end):
+        raise ValueError("Require 0 < on < off < end")
+    if not np.isfinite(amplitude):
+        raise ValueError("Pulse amplitude must be finite")
+
+    segments = (
+        (0.0, on, 0.0),
+        (on, off, amplitude),
+        (off, end, 0.0),
+    )
+    all_times = []
+    all_states = []
+    state = np.asarray(initial_state, dtype=float)
+
+    for index, (start, stop, current) in enumerate(segments):
+        count = int(round((stop - start) / PULSE_OUTPUT_STEP)) + 1
+        times = np.linspace(start, stop, count)
+
+        solution = solve_ivp(
+            fun=lambda t, x: fitzhugh_nagumo_rhs(
+                t, x, current=current, params=params
+            ),
+            t_span=(start, stop),
+            y0=state,
+            t_eval=times,
+            method="RK45",
+            rtol=RTOL,
+            atol=ATOL,
+            max_step=MAX_STEP,
+        )
+        if not solution.success or not np.all(np.isfinite(solution.y)):
+            raise RuntimeError(
+                f"RK45 pulse segment {index + 1} failed: {solution.message}"
+            )
+
+        # The initial point of each later segment duplicates the previous end.
+        skip = 0 if index == 0 else 1
+        all_times.append(solution.t[skip:])
+        all_states.append(solution.y[:, skip:])
+        state = solution.y[:, -1].copy()
+
+    time = np.concatenate(all_times)
+    states = np.hstack(all_states)
+    applied_current = np.where(
+        (time >= on) & (time < off), amplitude, 0.0
+    )
+    return time, states, applied_current
+
+
+def run_pulse_experiment() -> None:
+    """Plot the model's response before, during, and after a finite pulse."""
+    time, states, applied_current = simulate_rectangular_pulse()
+
+    fig, axes = plt.subplots(
+        3, 1, figsize=(11, 8), sharex=True,
+        gridspec_kw={"height_ratios": [3, 2, 1]},
+        layout="constrained",
+    )
+
+    axes[0].plot(time, states[0], lw=1.1)
+    axes[0].set_ylabel("v (dimensionless)")
+    axes[0].set_title(
+        "FitzHugh–Nagumo response to a rectangular input (dimensionless)"
+    )
+
+    axes[1].plot(time, states[1], lw=1.1)
+    axes[1].set_ylabel("w (dimensionless)")
+
+    axes[2].step(time, applied_current, where="post", lw=1.3)
+    axes[2].set_ylabel("I(t) (dimensionless)")
+    axes[2].set_xlabel("Time t (dimensionless)")
+
+    for axis in axes:
+        axis.axvspan(PULSE_ON, PULSE_OFF, alpha=0.12)
+        axis.set_xlim(0.0, PULSE_END)
+        axis.grid(alpha=0.25)
+
+    FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+    figure_path = FIGURE_DIR / "fhn_rectangular_pulse.png"
+    fig.savefig(figure_path, dpi=250, bbox_inches="tight")
+    plt.close(fig)
+
+    during = (time >= PULSE_ON) & (time < PULSE_OFF)
+    after = time >= PULSE_OFF
+    print("Dimensionless rectangular-pulse simulation:")
+    print(f"Parameters: {DEFAULT_PARAMS}")
+    print(f"Initial state: {INITIAL_STATE}")
+    print(f"Input: I(t)=0 before t={PULSE_ON:g},")
+    print(f"       I(t)={PULSE_AMPLITUDE:g} from t={PULSE_ON:g} to {PULSE_OFF:g},")
+    print(f"       I(t)=0 after t={PULSE_OFF:g}; end t={PULSE_END:g}.")
+    print(f"Solver: RK45, rtol={RTOL}, atol={ATOL}, max_step={MAX_STEP}")
+    print(f"Output points: {len(time)}")
+    print(f"During pulse: v_min={states[0, during].min():.5f}, "
+          f"v_max={states[0, during].max():.5f}")
+    print(f"Final state: v={states[0, -1]:.5f}, w={states[1, -1]:.5f}")
+    print(f"Post-pulse v range: {states[0, after].min():.5f} "
+          f"to {states[0, after].max():.5f}")
+    print(f"Figure saved: {figure_path.relative_to(PROJECT_ROOT)}")
+    print("This is qualitative only; model t and I are not seconds or pA.")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--verify",
         action="store_true",
         help="Compare three RK45 refinement levels; do not write figures.",
     )
+    modes.add_argument(
+        "--pulse",
+        action="store_true",
+        help="Simulate a dimensionless rectangular current pulse.",
+    )
     args = parser.parse_args()
     if args.verify:
         verify_convergence()
+    elif args.pulse:
+        run_pulse_experiment()
     else:
         main()
