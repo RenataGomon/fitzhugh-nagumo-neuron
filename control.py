@@ -1,5 +1,6 @@
 """Feedback stabilization and parameter sensitivity analysis for FitzHugh-Nagumo model."""
 
+import argparse
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Sequence
@@ -23,6 +24,7 @@ class StabilizationMetrics:
     settling_time: float | None
     steady_state_error: float
     max_control_effort: float
+    control_energy: float
 
 
 def make_proportional_controller(
@@ -42,9 +44,24 @@ def make_proportional_controller(
     return current_fn
 
 
+def closed_loop_jacobian(
+    v_star: float, gain_k: float, params: FHNParameters = DEFAULT_PARAMS
+) -> np.ndarray:
+    """Jacobian of the closed-loop system at equilibrium (v*, w*)."""
+    return np.array(
+        [
+            [1.0 - v_star**2 - gain_k, -1.0],
+            [params.epsilon, -params.epsilon * params.b],
+        ],
+        dtype=float,
+    )
+
+
 def compute_critical_gain(v_star: float, params: FHNParameters = DEFAULT_PARAMS) -> float:
-    """Analytical stabilization threshold k_crit = 1 - (v*)^2 - eps * b from Jacobian trace."""
-    return 1.0 - v_star**2 - params.epsilon * params.b
+    """Analytical stabilization threshold k_crit = max(T(v*), 1 - (v*)^2 - 1/b)."""
+    k_trace = 1.0 - v_star**2 - params.epsilon * params.b
+    k_det = 1.0 - v_star**2 - 1.0 / params.b
+    return float(max(k_trace, k_det))
 
 
 def evaluate_controller(
@@ -57,9 +74,10 @@ def evaluate_controller(
     system_params: FHNParameters = DEFAULT_PARAMS,
     tol: float = 0.02,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, StabilizationMetrics]:
-    """Simulate closed-loop dynamics and compute amplitude and settling time."""
+    """Simulate closed-loop dynamics and compute amplitude, settling time, and control energy."""
     if target_v_star is None:
-        target_v_star = float(find_equilibrium(i0, system_params)[0])
+        eq, _ = find_equilibrium(i0, system_params)
+        target_v_star = float(eq[0])
 
     controller = make_proportional_controller(
         i0=i0, v_star=target_v_star, gain_k=gain_k, t_activate=t_activate
@@ -72,10 +90,10 @@ def evaluate_controller(
         args=(controller, system_params),
         method="RK45",
         t_eval=t_eval,
-        rtol=1e-7,
-        atol=1e-9,
+        rtol=1e-8,
+        atol=1e-10,
     )
-    if not sol.success:
+    if not sol.success or not np.all(np.isfinite(sol.y)):
         raise RuntimeError(f"RK45 integration failed for k={gain_k}: {sol.message}")
 
     i_applied = np.array([controller(t, [v, w]) for t, v, w in zip(sol.t, sol.y[0], sol.y[1])])
@@ -84,6 +102,8 @@ def evaluate_controller(
     mask_ctrl = sol.t >= t_activate
     t_ctrl = sol.t[mask_ctrl] - t_activate
     v_ctrl = sol.y[0][mask_ctrl]
+    u_ctrl = u_effort[mask_ctrl]
+    control_energy = float(np.trapezoid(u_ctrl**2, t_ctrl))
 
     tail_len = max(100, len(v_ctrl) // 4)
     v_tail = v_ctrl[-tail_len:]
@@ -105,6 +125,7 @@ def evaluate_controller(
         settling_time=settling_time,
         steady_state_error=ss_error,
         max_control_effort=float(np.max(u_effort)),
+        control_energy=control_energy,
     )
     return sol.t, sol.y, i_applied, metrics
 
@@ -118,7 +139,7 @@ def plot_gain_comparison(
 ) -> list[StabilizationMetrics]:
     """Compare uncontrolled and controlled dynamics across multiple feedback gains k."""
     save_path.parent.mkdir(parents=True, exist_ok=True)
-    v_star, w_star = find_equilibrium(i0, params)
+    (v_star, w_star), _ = find_equilibrium(i0, params)
     k_crit = compute_critical_gain(v_star, params)
 
     fig = plt.figure(figsize=(13, 6.5))
@@ -137,7 +158,6 @@ def plot_gain_comparison(
         ax_v.plot(t, y[0], linewidth=1.6, label=label)
         ax_i.plot(t, i_app, linewidth=1.5, label=label)
 
-        # Plot post-activation trajectory in (v, w) phase plane
         mask = t >= t_activate
         ax_phase.plot(y[0][mask], y[1][mask], linewidth=1.5, label=label)
 
@@ -154,7 +174,9 @@ def plot_gain_comparison(
     ax_i.set_xlabel("Безрозмірний час t")
     ax_i.grid(True, alpha=0.3)
 
-    ax_phase.plot(v_star, w_star, "ko", markersize=8, zorder=6, label=rf"Ціль $({v_star:.2f}, {w_star:.2f})$")
+    ax_phase.plot(
+        v_star, w_star, "ko", markersize=8, zorder=6, label=rf"Ціль $({v_star:.3f}, {w_star:.3f})$"
+    )
     ax_phase.set_xlabel("Потенціал v (безрозмірний)")
     ax_phase.set_ylabel("Змінна відновлення w (безрозмірна)")
     ax_phase.set_title("Фазові траєкторії при t >= t_on")
@@ -176,14 +198,23 @@ def plot_parameter_sensitivity(
 ) -> None:
     """Assess sensitivity of the fixed-target controller to ±15% parameter perturbations."""
     save_path.parent.mkdir(parents=True, exist_ok=True)
-    # Controller knows only nominal v*
-    v_star_nom = float(find_equilibrium(i0, nominal_params)[0])
+    eq_nom, _ = find_equilibrium(i0, nominal_params)
+    v_star_nom = float(eq_nom[0])
 
     scenarios = [
         ("Номінальні параметри", nominal_params),
-        ("Збурення a (+15%)", FHNParameters(a=nominal_params.a * 1.15, b=nominal_params.b, epsilon=nominal_params.epsilon)),
-        ("Збурення b (-15%)", FHNParameters(a=nominal_params.a, b=nominal_params.b * 0.85, epsilon=nominal_params.epsilon)),
-        ("Збурення eps (+15%)", FHNParameters(a=nominal_params.a, b=nominal_params.b, epsilon=nominal_params.epsilon * 1.15)),
+        (
+            "Збурення a (+15%)",
+            FHNParameters(a=nominal_params.a * 1.15, b=nominal_params.b, epsilon=nominal_params.epsilon),
+        ),
+        (
+            "Збурення b (-15%)",
+            FHNParameters(a=nominal_params.a, b=nominal_params.b * 0.85, epsilon=nominal_params.epsilon),
+        ),
+        (
+            "Збурення eps (+15%)",
+            FHNParameters(a=nominal_params.a, b=nominal_params.b, epsilon=nominal_params.epsilon * 1.15),
+        ),
     ]
 
     fig, ax = plt.subplots(figsize=(10, 4.8))
@@ -210,10 +241,31 @@ def plot_parameter_sensitivity(
     plt.close()
 
 
+def verify(i0: float = 0.5, params: FHNParameters = DEFAULT_PARAMS) -> None:
+    """Verify analytical k_crit against numerical eigenvalues of closed_loop_jacobian."""
+    (v_star, w_star), eq_type = find_equilibrium(i0, params)
+    k_crit = compute_critical_gain(v_star, params)
+    eig_below = np.linalg.eigvals(closed_loop_jacobian(v_star, k_crit - 1e-3, params))
+    eig_above = np.linalg.eigvals(closed_loop_jacobian(v_star, k_crit + 1e-3, params))
+    assert np.max(eig_below.real) > 0.0, "Expected unstable equilibrium for k < k_crit"
+    assert np.max(eig_above.real) < 0.0, "Expected stable equilibrium for k > k_crit"
+    print(f"Target equilibrium at I0={i0}: ({v_star:.6f}, {w_star:.6f}) [{eq_type}]")
+    print(f"Analytical k_crit = {k_crit:.6f}")
+    print(f"  max Re(lambda) at k_crit - 1e-3: {np.max(eig_below.real):+.6e}")
+    print(f"  max Re(lambda) at k_crit + 1e-3: {np.max(eig_above.real):+.6e}")
+    print("Verification OK.")
+
+
 if __name__ == "__main__":
-    metrics_list = plot_gain_comparison(i0=0.5, gains=(0.0, 0.5, 1.0, 2.0))
-    print("Gain comparison metrics:")
-    for item in metrics_list:
-        print(item)
-    plot_parameter_sensitivity(i0=0.5, gain_k=1.5)
-    print("Control figures generated in figures/.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true", help="Run analytical stability checks only.")
+    args = parser.parse_args()
+    if args.verify:
+        verify()
+    else:
+        metrics_list = plot_gain_comparison(i0=0.5, gains=(0.0, 0.5, 1.0, 2.0))
+        print("Gain comparison metrics:")
+        for item in metrics_list:
+            print(item)
+        plot_parameter_sensitivity(i0=0.5, gain_k=1.5)
+        print("Control figures generated in figures/.")
