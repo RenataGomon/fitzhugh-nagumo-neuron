@@ -133,7 +133,7 @@ def plot_regime_comparison(
 
     axes[0].set_ylabel("Змінна відновлення w (безрозмірна)")
     fig.suptitle(
-        f"Фазові портрети моделі ФітцХ'ю — Нагумо (a={params.a}, b={params.b}, ε={params.epsilon})",
+        f"Фазові портрети моделі ФіцГ’ю–Нагумо (a={params.a}, b={params.b}, ε={params.epsilon})",
         fontsize=12,
     )
     plt.tight_layout()

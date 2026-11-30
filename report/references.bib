@@ -1,106 +1,88 @@
-% Додавайте лише перевірені наукові джерела та джерела даних.
-% У тексті посилання мають вигляд \cite{source_key}.
-%
-% Приклад структури (замініть усі поля на реальні метадані):
-% @article{source_key,
-%   author  = {Author, First},
-%   title   = {Title of the Article},
-%   journal = {Journal Name},
-%   year    = {2020},
-%   volume  = {1},
-%   pages   = {1--10},
-%   doi     = {10.xxxx/xxxxx}
-% }
-
-
-% Джерела для розділу Ренати (математична модель та її походження).
 @article{fitzhugh1961,
   author  = {FitzHugh, Richard},
-  title   = {Impulses and Physiological States in Theoretical Models of Nerve Membrane},
+  title   = {{Impulses and Physiological States in Theoretical Models of Nerve Membrane}},
   journal = {Biophysical Journal},
   year    = {1961},
   volume  = {1},
   number  = {6},
   pages   = {445--466},
-  doi     = {10.1016/S0006-3495(61)86902-6}
+  doi     = {10.1016/S0006-3495(61)86902-6},
+  note = {DOI: \href{https://doi.org/10.1016/S0006-3495(61)86902-6}{10.1016/S0006-3495(61)86902-6}}
 }
 
 @article{nagumo1962,
   author  = {Nagumo, J. and Arimoto, S. and Yoshizawa, S.},
-  title   = {An Active Pulse Transmission Line Simulating Nerve Axon},
+  title   = {{An Active Pulse Transmission Line Simulating Nerve Axon}},
   journal = {Proceedings of the IRE},
   year    = {1962},
   volume  = {50},
   number  = {10},
   pages   = {2061--2070},
-  doi     = {10.1109/JRPROC.1962.288235}
+  doi     = {10.1109/JRPROC.1962.288235},
+  note = {DOI: \href{https://doi.org/10.1109/JRPROC.1962.288235}{10.1109/JRPROC.1962.288235}}
 }
 
 @article{izhikevich2006,
   author  = {Izhikevich, Eugene M. and FitzHugh, Richard},
-  title   = {FitzHugh-Nagumo Model},
+  title   = {{FitzHugh-Nagumo Model}},
   journal = {Scholarpedia},
   year    = {2006},
   volume  = {1},
   number  = {9},
   pages   = {1349},
-  doi     = {10.4249/scholarpedia.1349}
+  doi     = {10.4249/scholarpedia.1349},
+  note = {DOI: \href{https://doi.org/10.4249/scholarpedia.1349}{10.4249/scholarpedia.1349}}
 }
 
-@online{comsol2016,
+@misc{comsol2016,
   author  = {Barua, Amlan},
-  title   = {Understand the Dynamics of the FitzHugh-Nagumo Model with an App},
-  date    = {2016-10-07},
-  url     = {https://www.comsol.com/blogs/understand-the-dynamics-of-the-fitzhugh-nagumo-model-with-an-app},
-  urldate = {2026-11-23}
+  title   = {{Understand the Dynamics of the FitzHugh-Nagumo Model with an App}},
+  note = {\url{https://www.comsol.com/blogs/understand-the-dynamics-of-the-fitzhugh-nagumo-model-with-an-app} (23.11.2026)}
+, year={2016}
 }
 
-@online{uva_fhn,
+@misc{uva_fhn,
   author  = {{University of Amsterdam}},
-  title   = {FitzHugh-Nagumo model},
-  url     = {https://uva.sowiso.nl/courses/theory/118/842/14257/en},
-  urldate = {2026-11-23}
+  title   = {{FitzHugh-Nagumo model}},
+  note = {\url{https://uva.sowiso.nl/courses/theory/118/842/14257/en} (23.11.2026)}
 }
 
-@online{allen_celltypes,
+@misc{allen_celltypes,
   author  = {{Allen Institute for Brain Science}},
-  title   = {Cell Types Database: Electrophysiology Experiment, Specimen 464212183},
-  url     = {https://celltypes.brain-map.org/experiment/electrophysiology/464212183},
-  urldate = {2026-11-23}
+  title   = {{Cell Types Database: Electrophysiology Experiment, Specimen 464212183}},
+  note = {\url{https://celltypes.brain-map.org/experiment/electrophysiology/464212183} (23.11.2026)}
 }
 
-@online{allen_sdk_celltypes,
+@misc{allen_sdk_celltypes,
   author  = {{Allen Institute for Brain Science}},
-  title   = {AllenSDK: Cell Types Database Example Notebook},
-  url     = {https://alleninstitute.github.io/AllenSDK/_static/examples/nb/cell_types.html},
-  urldate = {2026-11-23}
+  title   = {{AllenSDK: Cell Types Database Example Notebook}},
+  note = {\url{https://alleninstitute.github.io/AllenSDK/_static/examples/nb/cell_types.html} (23.11.2026)}
 }
 
-@online{allen_celltypes_api,
+@misc{allen_celltypes_api,
   author  = {{Allen Institute for Brain Science}},
-  title   = {Cell Types Database: API and Electrophysiology Protocols},
-  url     = {https://brain-map.org/support/documentation/cell-types-database-api},
-  urldate = {2026-11-23}
+  title   = {{Cell Types Database: API and Electrophysiology Protocols}},
+  note = {\url{https://brain-map.org/support/documentation/cell-types-database-api} (23.11.2026)}
 }
 
 % Джерела для розділу Асі (стійкість і біфуркація Хопфа).
 @book{kuznetsov2004,
   author    = {Kuznetsov, Yuri A.},
-  title     = {Elements of Applied Bifurcation Theory},
+  title     = {{Elements of Applied Bifurcation Theory}},
   edition   = {3},
   publisher = {Springer},
   address   = {New York},
   year      = {2004},
   series    = {Applied Mathematical Sciences},
   volume    = {112},
-  doi       = {10.1007/978-1-4757-3978-7}
+  doi       = {10.1007/978-1-4757-3978-7},
+  note = {DOI: \href{https://doi.org/10.1007/978-1-4757-3978-7}{10.1007/978-1-4757-3978-7}}
 }
 
 @book{strogatz2015,
   author    = {Strogatz, Steven H.},
-  title     = {Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering},
+  title     = {{Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering}},
   edition   = {2},
   publisher = {Westview Press},
   address   = {Boulder, CO},
-  year      = {2015}
-}
+  year      = {2015}}

@@ -1,5 +1,5 @@
 % !TeX program = xelatex
-% !BIB program = biber
+% !BIB program = bibtex
 % Overleaf: Menu -> Settings -> Compiler -> XeLaTeX
 \documentclass[12pt,a4paper]{article}
 
@@ -20,11 +20,11 @@
     \begin{flushright}
         \begin{minipage}{0.58\textwidth}
             \textbf{Виконали:}\\
-            Рената [Прізвище]\\
-            Ася [Прізвище]\\
-            Христина [Прізвище]\\[0.8cm]
-            \textbf{Викладач(ка):}\\
-            \textit{[ПІБ викладача/викладачки]}
+            Рената Гомон\\
+            Анастасія Константиновська\\
+            Христина Скулиш\\[0.8cm]
+            \textbf{Викладачка:}\\
+            Крюкова Галина Віталіївна
         \end{minipage}
     \end{flushright}
     \vfill
@@ -42,8 +42,8 @@
 \input{sections/conclusions}
 
 \clearpage
-% Список з'явиться після додавання реальних записів у references.bib
-% та використання \cite{ключ} у тексті.
-\printbibliography[heading=bibintoc,title={Список використаних джерел}]
-
+\phantomsection
+\addcontentsline{toc}{section}{Список використаних джерел}
+\bibliographystyle{unsrt}
+\bibliography{references}
 \end{document}

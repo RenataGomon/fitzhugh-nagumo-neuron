@@ -1,11 +1,10 @@
 % Спільні налаштування. Не змінюйте без узгодження з командою.
 % Для українського тексту компілюйте XeLaTeX, не pdfLaTeX.
 \usepackage{fontspec}
-\usepackage[main=ukrainian,english]{babel}
-\babelfont{rm}{Times New Roman}
-\babelfont{sf}{Arial}
-\babelfont{tt}{Menlo}
-
+\usepackage{babel}
+\babelprovide[main,import]{ukrainian}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+\IfFontExistsTF{Menlo}{\setmonofont{Menlo}}{\IfFontExistsTF{Liberation Mono}{\setmonofont{Liberation Mono}}{\setmonofont{DejaVu Sans Mono}}}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
@@ -20,11 +19,17 @@
 \usepackage{array}
 \usepackage{float}
 \usepackage[font=small,labelfont=bf]{caption}
-\usepackage{csquotes}
-\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
-\addbibresource{references.bib}
+
+
+
 \usepackage[hidelinks]{hyperref}
 
 \numberwithin{equation}{section}
 \renewcommand{\figurename}{Рисунок}
 \renewcommand{\tablename}{Таблиця}
+
+\AtBeginDocument{\renewcommand{\contentsname}{Зміст}\renewcommand{\refname}{Список використаних джерел}\renewcommand{\figurename}{Рисунок}\renewcommand{\tablename}{Таблиця}}
+\setlength{\emergencystretch}{1.8em}
+
+\usepackage{xurl}
+\usepackage[section]{placeins}

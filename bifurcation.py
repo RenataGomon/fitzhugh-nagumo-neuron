@@ -28,6 +28,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 from scipy.integrate import solve_ivp
+from scipy.signal import find_peaks
 
 from model import DEFAULT_PARAMS, FHNParameters, fitzhugh_nagumo_rhs
 from stability import (
@@ -189,12 +190,24 @@ def _integrate(current, state, t_end, params, direction=1.0, dense=False):
     return solution
 
 
+def local_extrema_extent(v):
+    """Return the lowest interior minimum and highest interior maximum."""
+    maxima, _ = find_peaks(v)
+    minima, _ = find_peaks(-v)
+    if not maxima.size or not minima.size:
+        return None
+    return float(v[minima].min()), float(v[maxima].max())
+
+
 def attractor_extent(current, state, params=DEFAULT_PARAMS):
-    """Integrate past the transient; return (v_min, v_max, final_state)."""
+    """Return (v_min, v_max, final_state), with NaNs for missing extrema."""
     solution = _integrate(current, state, T_TRANSIENT + T_MEASURE, params, dense=True)
     sample = np.linspace(T_TRANSIENT, T_TRANSIENT + T_MEASURE, 6001)
     v = solution.sol(sample)[0]
-    return float(v.min()), float(v.max()), solution.y[:, -1]
+    extent = local_extrema_extent(v)
+    if extent is None:
+        extent = (np.nan, np.nan)
+    return (*extent, solution.y[:, -1])
 
 
 def continuation_sweep(currents, params=DEFAULT_PARAMS):
@@ -234,15 +247,20 @@ def unstable_cycle(current, params=DEFAULT_PARAMS, t_end=4000.0, return_orbit=Fa
     if solution.status != 0:
         return None
     late_state = solution.sol(np.linspace(t_end - 400, t_end, 4001))
-    late = late_state[0]
     earlier = solution.sol(np.linspace(t_end - 800, t_end - 400, 4001))[0]
-    if np.ptp(late) < OSCILLATION_THRESHOLD:
+    late_extent = local_extrema_extent(late_state[0])
+    earlier_extent = local_extrema_extent(earlier)
+    if late_extent is None or earlier_extent is None:
         return None
-    if abs(np.ptp(late) - np.ptp(earlier)) > 1e-3:
+    late_range = late_extent[1] - late_extent[0]
+    earlier_range = earlier_extent[1] - earlier_extent[0]
+    if late_range < OSCILLATION_THRESHOLD:
+        return None
+    if abs(late_range - earlier_range) > 1e-3:
         return None  # not yet converged
     if return_orbit:
         return late_state
-    return float(late.min()), float(late.max())
+    return late_extent
 
 
 # ----------------------------------------------------------------- figures
@@ -409,12 +427,13 @@ def main() -> None:
     up = continuation_sweep(grid, params)
     down = continuation_sweep(grid[::-1], params)[::-1]
 
-    def osc_range(rows):
+    for direction, rows in (("increasing", up), ("decreasing", down)):
         osc = rows[rows[:, 2] - rows[:, 1] > SPIKE_RANGE_THRESHOLD, 0]
-        return osc.min(), osc.max()
-
-    print("  I increasing: large spikes observed for I in [%.3f, %.3f]" % osc_range(up))
-    print("  I decreasing: large spikes observed for I in [%.3f, %.3f]" % osc_range(down))
+        if osc.size:
+            print(f"  I {direction}: large spikes observed for I in "
+                  f"[{osc.min():.3f}, {osc.max():.3f}]")
+        else:
+            print(f"  I {direction}: no large spikes observed")
 
     unstable = []
     for point in hopf:
@@ -434,9 +453,9 @@ def main() -> None:
     if len(unstable):
         for point in hopf:
             near = unstable[np.abs(unstable[:, 0] - point.current) < 0.05]
-            far = near[np.argmax(np.abs(near[:, 0] - point.current))]
-            print(f"  unstable cycle near I_H={point.current:.4f}: found down to "
-                  f"I={far[0]:.4f} (v in [{far[1]:.3f}, {far[2]:.3f}])")
+            if len(near):
+                print(f"  unstable cycle near I_H={point.current:.4f}: "
+                      f"found for I in [{near[:, 0].min():.4f}, {near[:, 0].max():.4f}]")
 
     path = save_bifurcation_diagram(hopf, up, down, unstable, params)
     print(f"Saved {path.relative_to(PROJECT_ROOT)}")
