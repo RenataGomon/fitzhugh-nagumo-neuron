@@ -30,6 +30,10 @@ python -m pip install -r requirements.txt
 python simulation.py             # три значення сталого струму
 python simulation.py --verify    # три рівні точності RK45
 python simulation.py --pulse     # прямокутний імпульс струму
+python stability.py              # рівноваги, власні значення, класифікація + рисунок
+python stability.py --verify     # перевірка рівноваг і Якобі відносно model.py
+python bifurcation.py            # точки Хопфа, l1, біфуркаційна діаграма (~2 хв)
+python bifurcation.py --verify   # лише аналітичні перевірки (швидко)
 ```
 
 Для побудови графіка експериментального запису Allen (потрібен локальний `data/raw/464212183.nwb`):
