@@ -7,7 +7,7 @@ from typing import Callable, Sequence
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import solve_ivp, trapezoid
 
 from model import DEFAULT_PARAMS, FHNParameters, fitzhugh_nagumo_rhs
 from phase_portraits import find_equilibrium
@@ -83,6 +83,10 @@ def evaluate_controller(
         i0=i0, v_star=target_v_star, gain_k=gain_k, t_activate=t_activate
     )
     t_eval = np.linspace(t_span[0], t_span[1], 4500)
+    if t_activate > t_span[1]:
+        raise ValueError("The control activation time must fall before the simulation ends")
+    if t_span[0] < t_activate < t_span[1]:
+        t_eval = np.union1d(t_eval, [t_activate])
     sol = solve_ivp(
         fitzhugh_nagumo_rhs,
         t_span=t_span,
@@ -103,7 +107,7 @@ def evaluate_controller(
     t_ctrl = sol.t[mask_ctrl] - t_activate
     v_ctrl = sol.y[0][mask_ctrl]
     u_ctrl = u_effort[mask_ctrl]
-    control_energy = float(np.trapezoid(u_ctrl**2, t_ctrl))
+    control_energy = float(trapezoid(u_ctrl**2, t_ctrl))
 
     tail_len = max(100, len(v_ctrl) // 4)
     v_tail = v_ctrl[-tail_len:]
@@ -115,7 +119,7 @@ def evaluate_controller(
     if len(outside) == 0:
         settling_time = 0.0
     elif outside[-1] < len(t_ctrl) - 1:
-        settling_time = float(t_ctrl[outside[-1]])
+        settling_time = float(t_ctrl[outside[-1] + 1])
     else:
         settling_time = None
 

@@ -98,8 +98,7 @@ def plot_regime_comparison(
         axes = [axes]
 
     for ax, i_val in zip(axes, currents):
-        dV = V - V**3 / 3.0 - W + i_val
-        dW = params.epsilon * (V + params.a - params.b * W)
+        dV, dW = fitzhugh_nagumo_rhs(0.0, (V, W), i_val, params)
         ax.streamplot(V, W, dV, dW, color="lightgray", density=1.1, linewidth=0.75)
 
         w_v_null = v_vals - (v_vals**3) / 3.0 + i_val
@@ -120,7 +119,7 @@ def plot_regime_comparison(
             label=rf"$({v_eq:.3f}, {w_eq:.3f})$ ({eq_type})",
         )
 
-        for idx, ic in enumerate(initial_conditions):
+        for idx, ic in enumerate([[v_eq + 0.05, w_eq], *initial_conditions[1:]]):
             _, y = integrate_trajectory(ic, i_val, t_span=(0.0, 180.0), params=params)
             ax.plot(y[0], y[1], linewidth=1.5, alpha=0.85, label=f"Траєкторія {idx + 1}")
             ax.plot(ic[0], ic[1], "o", markersize=3.5)
@@ -157,8 +156,7 @@ def plot_isoclines_detail(
     V, W = np.meshgrid(v_grid, w_grid)
     v_vals = np.linspace(v_lim[0], v_lim[1], 400)
 
-    dV = V - V**3 / 3.0 - W + current_base
-    dW = params.epsilon * (V + params.a - params.b * W)
+    dV, dW = fitzhugh_nagumo_rhs(0.0, (V, W), current_base, params)
 
     fig, ax = plt.subplots(figsize=(8.5, 6))
     ax.streamplot(V, W, dV, dW, color="lightgray", density=1.15, linewidth=0.8)
