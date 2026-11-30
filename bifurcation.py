@@ -52,7 +52,10 @@ MAX_STEP = 0.5
 # Continuation sweep: integrate T_TRANSIENT, then measure on T_MEASURE.
 T_TRANSIENT = 2000.0
 T_MEASURE = 300.0
-OSCILLATION_THRESHOLD = 1e-3  # peak-to-peak v above this => oscillation
+OSCILLATION_THRESHOLD = 1e-3  # minimum resolved backward-time orbit extent
+# Large spiking attractors have peak-to-peak v above 3 for the default model.
+# At a Hopf point the finite observation window can also contain small transients.
+SPIKE_RANGE_THRESHOLD = 1.0
 PERTURBATION = 1e-2  # kick added to v when the current state is near an
 #                      unstable equilibrium (so the sweep can leave it)
 
@@ -269,7 +272,7 @@ def save_bifurcation_diagram(hopf, up, down, unstable, params=DEFAULT_PARAMS):
                   label="unstable equilibrium")
         for rows, marker, label in ((up, "^", "stable cycle, I increasing"),
                                     (down, "v", "stable cycle, I decreasing")):
-            osc = rows[:, 2] - rows[:, 1] > OSCILLATION_THRESHOLD
+            osc = rows[:, 2] - rows[:, 1] > SPIKE_RANGE_THRESHOLD
             axis.plot(rows[osc, 0], rows[osc, 2], marker, ms=4,
                       color=COLOR_UNSTABLE, mfc="none" if marker == "v" else COLOR_UNSTABLE,
                       ls="none", label=f"{label} (max/min v)")
@@ -407,11 +410,11 @@ def main() -> None:
     down = continuation_sweep(grid[::-1], params)[::-1]
 
     def osc_range(rows):
-        osc = rows[rows[:, 2] - rows[:, 1] > OSCILLATION_THRESHOLD, 0]
+        osc = rows[rows[:, 2] - rows[:, 1] > SPIKE_RANGE_THRESHOLD, 0]
         return osc.min(), osc.max()
 
-    print("  I increasing: oscillations observed for I in [%.3f, %.3f]" % osc_range(up))
-    print("  I decreasing: oscillations observed for I in [%.3f, %.3f]" % osc_range(down))
+    print("  I increasing: large spikes observed for I in [%.3f, %.3f]" % osc_range(up))
+    print("  I decreasing: large spikes observed for I in [%.3f, %.3f]" % osc_range(down))
 
     unstable = []
     for point in hopf:
